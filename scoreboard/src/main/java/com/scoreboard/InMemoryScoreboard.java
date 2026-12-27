@@ -79,7 +79,19 @@ public final class InMemoryScoreboard implements Scoreboard {
         return List.copyOf(snapshot);
     }
 
+    @Override
+    public Optional<Match> findMatchByTeam(String teamName) {
 
+        String cleanedName = Match.cleanTeamName(teamName);
+
+        synchronized (lock) {
+
+            return matches.values()
+                    .stream()
+                    .filter(match -> match.hasTeam(cleanedName))
+                    .findFirst();
+        }
+    }
 
     private Match requireMatch(UUID matchId) {
         Match match = matches.get(matchId);
